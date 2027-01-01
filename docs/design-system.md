@@ -1,34 +1,25 @@
-# Frontend Lab design system
+# Frontend Lab Workbench
 
-## Tokens
-The semantic tokens live in `src/style.css` under `:root`. Use `--lab-ink`,
-`--lab-canvas`, `--lab-surface`, `--lab-muted`, `--lab-border`, and
-`--lab-accent` for normal UI. Use `--lab-danger`, `--lab-warning-*` and
-`--lab-success-*` for status, not arbitrary colors. Spacing and corner radii
-use the `--space-*` and `--radius-*` scales. The custom SVG prism has its own
-illustrative palette in `LabReveal.jsx`.
+## Direction
+The workbench uses a warm paper canvas, deep forest ink, and a lime signal accent.
+The custom orbital instrument is original SVG artwork, visible immediately with
+no curtain or blocking intro. Its subtle core motion respects reduced motion.
 
-## Layout and type
-Prefer rem, percentages, grid fractions and clamp() over fixed pixel widths.
-The sidebar becomes a mobile menu at 47.5rem; grids reflow to fit available
-space. Test narrow phones, tablets, desktop and 200% zoom. Keep text readable
-and allow wrapping. Use CSS pixels for fine borders and SVG coordinates.
+## Foundations
+Shared semantic colors live in `src/workbench.css` and the base tokens in
+`src/style.css`. Use `--lab-ink`, `--lab-canvas`, `--lab-surface`,
+`--lab-muted`, `--lab-border`, and `--lab-accent` for application UI.
+Use `--signal` for the high-contrast highlight and semantic status colors for
+errors and success. Typography uses the system sans stack; instrument labels
+use `--font-mono`. Prefer rem, clamp, and flexible grids.
 
-## Interaction
-Use the shared form and confirmation dialogs in `WorkspaceUI.jsx`. Native
-dialog supplies modal focus containment; dialogs have names, restore focus
-and support Escape. Forms show inline errors associated with their fields.
-Filter buttons expose their pressed state. Provide a visible focus ring and
-skip link. Destructive actions require a confirmation.
-
-## Motion and sound
-The original SVG prism is visible immediately and responds gently to pointer movement. Respect
-prefers-reduced-motion. Sound is off on every fresh load; only an explicit
-user gesture enables it. The sound toggle plays a quiet cue when enabled, with a
-volume control. No autoplay or external audio files.
+## Navigation and interaction
+Desktop navigation sits in the header; narrower screens use the menu.
+Search opens with the header button or Ctrl/Cmd+K and searches local workspace
+records. Native dialogs contain focus and support Escape. Forms show inline
+errors and destructive actions require confirmation. Sound is opt-in.
 
 ## Data
-SQLite is authoritative; localStorage is a cache and a one-time migration
-source. Revision conflicts preserve the unsaved view and offer a JSON
-download before reloading. This is a local, single-user app, not a hosted
-multi-user service.
+SQLite remains authoritative. Browser storage is a cache and migration source.
+Revision conflicts preserve unsaved changes and offer a JSON download.
+The application is a local single-user workspace, not a hosted multi-user service.
