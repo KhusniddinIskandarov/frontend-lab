@@ -22,9 +22,9 @@ Filter buttons expose their pressed state. Provide a visible focus ring and
 skip link. Destructive actions require a confirmation.
 
 ## Motion and sound
-The original SVG reveal runs once per page load and can be replayed. Respect
+The original SVG prism is visible immediately and responds gently to pointer movement. Respect
 prefers-reduced-motion. Sound is off on every fresh load; only an explicit
-user gesture enables it. Replay plays a quiet cue when enabled, with a
+user gesture enables it. The sound toggle plays a quiet cue when enabled, with a
 volume control. No autoplay or external audio files.
 
 ## Data

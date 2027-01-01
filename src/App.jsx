@@ -19,7 +19,6 @@ export default function App() {
   const [confirmReload, setConfirmReload] = useState(false)
   const main = useRef(null), menuButton = useRef(null), lastPath = useRef(null)
   const sound = useSound()
-  const introSeen = useRef(false)
   const location = useLocation()
   useEffect(() => {
     if (lastPath.current !== null && lastPath.current !== location.pathname) main.current?.focus()
@@ -71,7 +70,7 @@ export default function App() {
           confirmLabel="Reload database" danger onCancel={() => setConfirmReload(false)} onConfirm={() => { setConfirmReload(false); void load() }}/>}
         <div inert={status !== 'ready' ? true : undefined}>
         <div className="page-enter" key={location.pathname}><Routes>
-          <Route path="/" element={<Overview data={data} onReplay={sound.play} playIntro={!introSeen.current} onIntro={() => { introSeen.current = true }}/>}/>
+          <Route path="/" element={<Overview data={data}/>}/>
           <Route path="/weather" element={<Weather city={data.city} setCity={setCity}/>}/>
           <Route path="/tasks" element={<Tasks items={data.tasks} save={item => save('tasks', item)} remove={id => remove('tasks', id)}/>}/>
           <Route path="/articles" element={<Articles items={data.articles} save={item => save('articles', item)} remove={id => remove('articles', id)}/>}/>
