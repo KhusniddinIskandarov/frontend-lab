@@ -8,7 +8,7 @@ import { MemoryRouter } from 'react-router-dom'
 test('workspace routes render their main views', async () => {
   const server = await createServer({
     configFile: false,
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
     optimizeDeps: { noDiscovery: true, include: [] },
     esbuild: { jsx: 'automatic' },

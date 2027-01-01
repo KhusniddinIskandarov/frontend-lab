@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { upsert, removeItem, readStore, initialData, taskStats, weatherLabel, formatDate } from './lib.js'
+import { upsert, removeItem, readStore, loadWorkspace, initialData, taskStats, weatherLabel, formatDate } from './lib.js'
 
 test('upsert creates and updates without mutating input', () => {
   const items = [{ id: '1', title: 'old' }]
@@ -23,4 +23,13 @@ test('weather and date labels', () => {
   assert.equal(weatherLabel(61), 'Rain')
   assert.equal(weatherLabel(95), 'Thunderstorm')
   assert.equal(formatDate('bad'), 'Invalid date')
+})
+
+test('unreadable and newer storage is never marked writable', () => {
+  for (const raw of ['{', 'null', '[]', '{"tasks":[{"id":"x"}]}', '{"futureVersion":2}']) {
+    assert.equal(loadWorkspace({ getItem: () => raw }).writable, false)
+  }
+  assert.equal(loadWorkspace({ getItem: () => null }).writable, true)
+  assert.equal(loadWorkspace({ getItem: () => JSON.stringify(initialData) }).writable, true)
+  assert.equal(loadWorkspace({ getItem: () => { throw Error('unavailable') } }).writable, false)
 })
