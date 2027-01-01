@@ -2,23 +2,14 @@ import React, { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, Routes, Route, useParams, useLocation } from 'react-router-dom'
 import { Icon, LabMark } from './Icons'
 import LabReveal from './LabReveal'
-import { modules, initialData, makeId, loadWorkspace, upsert, removeItem, formatDate, weatherLabel, taskStats } from './lib'
+import { modules, makeId, upsert, removeItem, savePerson, removePerson, formatDate, weatherLabel, taskStats } from './lib'
+import { useWorkspace } from './useWorkspace'
 
 export default function App() {
-  const [workspace] = useState(() => {
-    try { return loadWorkspace(window.localStorage) }
-    catch { return { data: structuredClone(initialData), writable: false } }
-  })
-  const [data, setData] = useState(workspace.data)
-  const [storageError, setStorageError] = useState(!workspace.writable)
+  const { data, status, update: setData, load, retry, backup } = useWorkspace()
   const [menu, setMenu] = useState(false)
   const introSeen = useRef(false)
   const location = useLocation()
-  useEffect(() => {
-    if (!workspace.writable) return
-    try { localStorage.setItem('frontend-lab:v1', JSON.stringify(data)); setStorageError(false) }
-    catch { setStorageError(true) }
-  }, [data, workspace.writable])
   const change = (key, fn) => setData(prev => ({ ...prev, [key]: fn(prev[key]) }))
   const save = (key, item) => change(key, list => upsert(list, item))
   const remove = (key, id) => change(key, list => removeItem(list, id))
@@ -32,17 +23,28 @@ export default function App() {
       <Link className="brand" to="/" onClick={() => setMenu(false)}><LabMark/><span><strong>React Frontend Lab</strong><small>WORKSPACE</small></span></Link>
       <div className="nav-caption">WORKSPACE</div>
       <nav aria-label="Workspace navigation">{nav}</nav>
-      <div className="side-footer"><span className="status-dot"/> Local workspace <small>Data stays in this browser</small></div>
+      <div className="side-footer"><span className="status-dot"/> Local workspace <small>SQLite database</small></div>
     </aside>
     {menu && <button aria-label="Close navigation" className="menu-backdrop" onClick={() => setMenu(false)}/>}
     <div className="main-area">
       <header className="topbar">
         <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMenu(!menu)}><Icon name="menu"/></button>
         <span className="top-label"><Icon name="layers" size={18}/> Workspace</span>
-        <span className="local-pill"><span className="status-dot"/> Local mode</span>
+        <span className="local-pill" role="status"><span className="status-dot"/> {status === 'ready' ? 'Database connected' : status === 'saving' ? 'Saving…' : 'Database: ' + status}</span>
       </header>
       <main className="content">
-        {storageError && <p role="alert" className="notice">Browser storage is unavailable or unreadable. Existing saved data was not overwritten; changes will only last for this session.</p>}
+        {status === 'loading' && <p role="status" className="notice">Connecting to the local database…</p>}
+        {['offline', 'migration-error', 'save-error', 'conflict'].includes(status) && <div role="alert" className="notice">
+          <p>{status === 'conflict' ? 'Another tab changed the database. Your changes have not been saved.' :
+            status === 'migration-error' ? 'Existing browser data could not be read. It has not been overwritten.' :
+            status === 'save-error' ? 'Saving failed. Your changes are still in this tab.' : 'Local database unavailable. Start the app with npm run dev and retry.'}</p>
+          {status === 'save-error' && <button className="btn" onClick={retry}>Retry save</button>}
+          {['save-error','conflict'].includes(status) && <button className="btn-secondary" onClick={backup}>Download changes</button>}
+          <button className="btn-secondary" onClick={() => {
+            if (!['save-error','conflict'].includes(status) || window.confirm('Reload database and discard unsaved changes in this tab?')) void load()
+          }}>{['save-error','conflict'].includes(status) ? 'Reload database' : 'Reconnect'}</button>
+        </div>}
+        <div inert={status !== 'ready' ? true : undefined}>
         <div className="page-enter" key={location.pathname}><Routes>
           <Route path="/" element={<Overview data={data} playIntro={!introSeen.current} onIntro={() => { introSeen.current = true }}/>}/>
           <Route path="/weather" element={<Weather city={data.city} setCity={setCity}/>}/>
@@ -50,9 +52,9 @@ export default function App() {
           <Route path="/articles" element={<Articles items={data.articles} save={item => save('articles', item)} remove={id => remove('articles', id)}/>}/>
           <Route path="/articles/:id" element={<ArticleDetail items={data.articles}/>}/>
           <Route path="/events" element={<Events items={data.events} people={data.people} save={item => save('events', item)} remove={id => remove('events', id)}/>}/>
-          <Route path="/people" element={<People items={data.people} save={item => save('people', item)} remove={id => remove('people', id)}/>}/>
+          <Route path="/people" element={<People items={data.people} save={item => setData(prev => savePerson(prev, item))} remove={id => setData(prev => removePerson(prev, id))}/>}/>
           <Route path="*" element={<Empty icon="grid" title="Page not found" text="This workspace page does not exist." action={<Link className="btn" to="/">Back to overview</Link>}/>}/>
-        </Routes></div>
+        </Routes></div></div>
       </main>
     </div>
   </div>
@@ -171,7 +173,7 @@ function Events({ items, people, save, remove }) {
     <div className="list-panel">{sorted.length ? sorted.map(e => <div className="list-row" key={e.id}>
       <div><h3>{e.title}</h3><p className="muted">{formatDate(e.date)} · {e.time || 'No time'} · {e.location || 'No location'}{e.host ? ' · ' + e.host : ''}</p></div>
       <RowActions label={e.title} onEdit={() => setEdit(e)} onDelete={() => remove(e.id)}/>
-    </div>) : <Empty icon="calendar" title="No events scheduled" text="Create an event to keep your next review in view." action={<AddButton onClick={() => setEdit({})}>New event</AddButton>}/>}</div>
+    </div>) : <Empty icon="calendar" title="No events scheduled" text="Create an event to keep your next review in view."/>}</div>
     {edit && <FormDialog title={edit.id ? 'Edit event' : 'New event'} onClose={() => setEdit(null)} onSubmit={f => save({id:edit.id || makeId(), title:f.get('title').trim(), date:f.get('date'), time:f.get('time'), location:f.get('location').trim(), host:f.get('host')})}>
       <Field label="Event name"><input name="title" required maxLength="120" defaultValue={edit.title || ''}/></Field>
       <div className="form-pair"><Field label="Date"><input type="date" name="date" required defaultValue={edit.date || ''}/></Field><Field label="Time"><input type="time" name="time" defaultValue={edit.time || ''}/></Field></div>
@@ -205,7 +207,7 @@ function Weather({ city, setCity }) {
     const controller = new AbortController()
     setStatus('loading'); setForecast(null)
     const params = new URLSearchParams({latitude:city.latitude, longitude:city.longitude, current:'temperature_2m,weather_code,wind_speed_10m', daily:'weather_code,temperature_2m_max,temperature_2m_min', timezone:'auto', forecast_days:'5'})
-    fetch('https://api.open-meteo.com/v1/forecast?' + params, {signal:controller.signal})
+    fetch('/api/weather/forecast?' + params, {signal:controller.signal})
       .then(r => { if (!r.ok) throw Error('Forecast unavailable'); return r.json() })
       .then(j => { if (!j.current || !j.daily) throw Error('Invalid forecast'); setForecast(j); setStatus('ready') })
       .catch(e => { if (e.name !== 'AbortError') setStatus('error') })
@@ -217,7 +219,7 @@ function Weather({ city, setCity }) {
     if (!q) return
     setSearchState('Searching…')
     try {
-      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({name:q, count:'1', language:'en', format:'json'}))
+      const r = await fetch('/api/weather/search?' + new URLSearchParams({name:q}))
       if (!r.ok) throw Error()
       const j = await r.json(), hit = j.results?.[0]
       if (!hit) { setSearchState('No matching city found.'); return }
