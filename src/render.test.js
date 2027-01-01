@@ -21,7 +21,7 @@ test('workspace routes render their main views', async () => {
       ['/', 'React Frontend Lab'], ['/tasks', 'Task board'],
       ['/weather', 'Weather'], ['/articles', 'Articles'],
       ['/articles/a1', 'A practical guide to React state'],
-      ['/events', 'Events'], ['/people', 'People'], ['/missing', 'Page not found'],
+      ['/events', 'Events'], ['/people', 'People'], ['/lab', 'Developer instruments'], ['/missing', 'Page not found'],
     ]) {
       const html = renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(App)))
       assert.ok(html.includes(heading), path + ' should render ' + heading)

@@ -3,6 +3,7 @@ export const modules = [
   { id: 'tasks', label: 'Tasks', icon: 'check', color: 'violet', description: 'Plan and track your daily work.' },
   { id: 'articles', label: 'Articles', icon: 'book', color: 'blue', description: 'Read and write knowledge notes.' },
   { id: 'events', label: 'Events', icon: 'calendar', color: 'rose', description: 'Organize reviews and workshops.' },
+  { id: 'lab', label: 'Lab Bench', icon: 'layers', color: 'green', description: 'Contrast, fluid type, motion and focus tools.' },
   { id: 'people', label: 'People', icon: 'users', color: 'teal', description: 'Manage your local team directory.' },
 ]
 

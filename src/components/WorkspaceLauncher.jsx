@@ -14,7 +14,7 @@ export function launcherEntries(data, query = '') {
     ...data.people.map(p => ({ id: 'person-' + p.id, label: p.name, detail: 'Person · ' + (p.role || ''), path: '/people', icon: 'users' })),
   ]
   const q = query.trim().toLocaleLowerCase()
-  return q ? entries.filter(e => (e.label + ' ' + e.detail).toLocaleLowerCase().includes(q)) : entries.slice(0, 6)
+  return q ? entries.filter(e => (e.label + ' ' + e.detail).toLocaleLowerCase().includes(q)) : entries.slice(0, modules.length + 1)
 }
 
 export default function WorkspaceLauncher({ data, onClose }) {
