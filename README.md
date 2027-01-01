@@ -50,3 +50,7 @@ The preview server also serves the local API. Opening a standalone HTML file or 
 - `develop` collects reviewed changes.
 - Create a short-lived `feature/*` branch from `develop`, push it to GitHub, and open a pull request into `develop`.
 - Delete the merged feature branch after checking the merge. Keep `main` and `develop`.
+
+## Design and interaction guide
+
+See [the design system](docs/design-system.md) for tokens, responsive layout, accessible dialogs, and opt-in sound. Articles search title, category and body; Weather offers multiple matching cities with region and country.

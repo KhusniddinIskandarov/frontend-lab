@@ -72,7 +72,7 @@ function Cloth({ id, run }) {
   </div>
 }
 
-export default function LabReveal({ playIntro, onIntro }) {
+export default function LabReveal({ playIntro, onIntro, onReplay }) {
   const id = 'prism-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const stage = useRef(null)
   const [run, setRun] = useState(() => playIntro ? 1 : 0)
@@ -93,7 +93,7 @@ export default function LabReveal({ playIntro, onIntro }) {
       <div className="lab-stage-art" ref={stage}><PrismScene id={id}/></div>
       {run > 0 && <Cloth id={id} run={run}/>}
     </div>
-    <button type="button" className="replay-control" onClick={() => setRun(n => n + 1)}>
+    <button type="button" className="replay-control" onClick={() => { setRun(n => n + 1); onReplay?.() }}>
       <Icon name="refresh" size={15}/> Replay reveal
     </button>
   </div>
