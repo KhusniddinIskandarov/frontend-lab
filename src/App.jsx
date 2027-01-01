@@ -14,6 +14,7 @@ import ArticleDetail from './pages/ArticleDetail'
 import Events from './pages/Events'
 import People from './pages/People'
 import Weather from './pages/Weather'
+import LabBench from './pages/LabBench'
 
 export default function App() {
   const { data, status, update: setData, load, retry, backup } = useWorkspace()
@@ -87,6 +88,7 @@ export default function App() {
             <Route path="/articles/:id" element={<ArticleDetail items={data.articles}/>}/>
             <Route path="/events" element={<Events items={data.events} people={data.people} save={item => save('events', item)} remove={id => remove('events', id)}/>}/>
             <Route path="/people" element={<People items={data.people} save={item => setData(prev => savePerson(prev, item))} remove={id => setData(prev => removePerson(prev, id))}/>}/>
+            <Route path="/lab" element={<LabBench tasks={data.tasks}/>}/>
             <Route path="*" element={<Empty icon="grid" title="Page not found" text="This workspace page does not exist." action={<Link className="btn" to="/">Back to overview</Link>}/>}/>
           </Routes></div>
         </div>

@@ -19,7 +19,8 @@ test('workbench renders live workspace summaries and searches local records', as
     assert.doesNotMatch(html, /lab-cloth|Replay reveal/)
     assert.equal(launcherEntries(initialData, 'React state')[0].path, '/articles/a1')
     assert.equal(launcherEntries(initialData, 'navigation')[0].path, '/tasks')
+    assert.equal(launcherEntries(initialData, 'contrast')[0].path, '/lab')
     assert.equal(launcherEntries(initialData, 'no-such-record').length, 0)
-    assert.equal(launcherEntries(initialData, '').length, 6)
+    assert.equal(launcherEntries(initialData, '').length, 7)
   } finally { await server.close() }
 })

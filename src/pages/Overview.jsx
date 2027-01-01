@@ -7,6 +7,7 @@ import OrbitInstrument from '../components/OrbitInstrument'
 export default function Overview({ data }) {
   const stats = taskStats(data.tasks)
   const details = {
+    lab: '4 instruments',
     weather: data.city.name,
     tasks: stats.open + ' open tasks',
     articles: data.articles.length + ' notes',
