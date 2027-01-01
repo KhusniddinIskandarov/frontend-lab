@@ -35,6 +35,26 @@ export function removeItem(items, id) {
   return items.filter(x => x.id !== id)
 }
 
+export function savePerson(data, person) {
+  const previous = data.people.find(p => p.id === person.id)
+  return {
+    ...data,
+    people: upsert(data.people, person),
+    events: previous && previous.name !== person.name
+      ? data.events.map(e => e.host === previous.name ? { ...e, host: person.name } : e)
+      : data.events,
+  }
+}
+
+export function removePerson(data, id) {
+  const person = data.people.find(p => p.id === id)
+  return {
+    ...data,
+    people: removeItem(data.people, id),
+    events: person ? data.events.map(e => e.host === person.name ? { ...e, host: '' } : e) : data.events,
+  }
+}
+
 export function readStore(storage) {
   try {
     const raw = storage.getItem('frontend-lab:v1')

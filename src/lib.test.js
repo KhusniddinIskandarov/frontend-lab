@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { upsert, removeItem, readStore, loadWorkspace, initialData, taskStats, weatherLabel, formatDate } from './lib.js'
+import { upsert, removeItem, readStore, loadWorkspace, initialData, taskStats, weatherLabel, formatDate, savePerson, removePerson } from './lib.js'
 
 test('upsert creates and updates without mutating input', () => {
   const items = [{ id: '1', title: 'old' }]
@@ -32,4 +32,12 @@ test('unreadable and newer storage is never marked writable', () => {
   assert.equal(loadWorkspace({ getItem: () => null }).writable, true)
   assert.equal(loadWorkspace({ getItem: () => JSON.stringify(initialData) }).writable, true)
   assert.equal(loadWorkspace({ getItem: () => { throw Error('unavailable') } }).writable, false)
+})
+
+test('renaming or removing a person updates event hosts', () => {
+  const data = { ...structuredClone(initialData), people: [{ id: 'p', name: 'Ali', role: 'Dev' }], events: [{ id: 'e', title: 'Review', date: '2027-01-01', host: 'Ali' }] }
+  const renamed = savePerson(data, { id: 'p', name: 'Vali', role: 'Dev' })
+  assert.equal(renamed.events[0].host, 'Vali')
+  assert.equal(removePerson(renamed, 'p').events[0].host, '')
+  assert.equal(data.events[0].host, 'Ali')
 })
