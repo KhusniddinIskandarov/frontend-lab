@@ -1,0 +1,26 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { upsert, removeItem, readStore, initialData, taskStats, weatherLabel, formatDate } from './lib.js'
+
+test('upsert creates and updates without mutating input', () => {
+  const items = [{ id: '1', title: 'old' }]
+  assert.deepEqual(upsert(items, { id: '1', title: 'new' }), [{ id: '1', title: 'new' }])
+  assert.equal(items[0].title, 'old')
+  assert.equal(upsert(items, { id: '2' }).length, 2)
+})
+test('remove and task stats', () => {
+  assert.deepEqual(removeItem([{ id: '1' }, { id: '2' }], '1'), [{ id: '2' }])
+  assert.deepEqual(taskStats([{ done: true }, { done: false }]), { total: 2, done: 1, open: 1, percent: 50 })
+  assert.equal(taskStats([]).percent, 0)
+})
+test('storage recovers from invalid data and preserves empty lists', () => {
+  assert.deepEqual(readStore({ getItem: () => '{' }), initialData)
+  assert.deepEqual(readStore({ getItem: () => JSON.stringify({ tasks: [] }) }).tasks, [])
+  assert.deepEqual(readStore({ getItem: () => { throw Error('unavailable') } }), initialData)
+})
+test('weather and date labels', () => {
+  assert.equal(weatherLabel(0), 'Clear sky')
+  assert.equal(weatherLabel(61), 'Rain')
+  assert.equal(weatherLabel(95), 'Thunderstorm')
+  assert.equal(formatDate('bad'), 'Invalid date')
+})
