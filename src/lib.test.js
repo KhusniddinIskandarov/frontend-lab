@@ -41,3 +41,13 @@ test('renaming or removing a person updates event hosts', () => {
   assert.equal(removePerson(renamed, 'p').events[0].host, '')
   assert.equal(data.events[0].host, 'Ali')
 })
+
+test('event hosts keep stable IDs when people share a name', () => {
+  const data = { ...structuredClone(initialData), people: [
+    { id: 'p1', name: 'Ali', role: 'Dev' }, { id: 'p2', name: 'Ali', role: 'QA' },
+  ], events: [{ id: 'e', title: 'Review', date: '2027-01-01', hostId: 'p2', host: 'Ali' }] }
+  const renamed = savePerson(data, { id: 'p1', name: 'Vali', role: 'Dev' })
+  assert.equal(renamed.events[0].host, 'Ali')
+  assert.equal(removePerson(renamed, 'p1').events[0].hostId, 'p2')
+  assert.equal(removePerson(renamed, 'p2').events[0].hostId, '')
+})

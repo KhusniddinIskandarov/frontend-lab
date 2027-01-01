@@ -23,7 +23,7 @@ export function weatherHandler(fetchUpstream = fetch) {
       const name = url.searchParams.get('name')?.trim()
       if (!name || name.length > 100) return reply(400, { error: 'Invalid city name' })
       upstream = new URL('https://geocoding-api.open-meteo.com/v1/search')
-      upstream.search = new URLSearchParams({ name, count: '1', language: 'en', format: 'json' })
+      upstream.search = new URLSearchParams({ name, count: '5', language: 'en', format: 'json' })
     }
     try {
       const response = await fetchUpstream(upstream, { signal: AbortSignal.timeout(12000) })
