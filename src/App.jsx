@@ -1,17 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, Routes, Route, useParams, useLocation } from 'react-router-dom'
 import { Icon, LabMark } from './Icons'
-import { modules, initialData, makeId, readStore, upsert, removeItem, formatDate, weatherLabel, taskStats } from './lib'
+import LabReveal from './LabReveal'
+import { modules, initialData, makeId, loadWorkspace, upsert, removeItem, formatDate, weatherLabel, taskStats } from './lib'
 
 export default function App() {
-  const [data, setData] = useState(() => { try { return readStore(window.localStorage) } catch { return structuredClone(initialData) } })
-  const [storageError, setStorageError] = useState(false)
+  const [workspace] = useState(() => {
+    try { return loadWorkspace(window.localStorage) }
+    catch { return { data: structuredClone(initialData), writable: false } }
+  })
+  const [data, setData] = useState(workspace.data)
+  const [storageError, setStorageError] = useState(!workspace.writable)
   const [menu, setMenu] = useState(false)
+  const introSeen = useRef(false)
   const location = useLocation()
   useEffect(() => {
+    if (!workspace.writable) return
     try { localStorage.setItem('frontend-lab:v1', JSON.stringify(data)); setStorageError(false) }
     catch { setStorageError(true) }
-  }, [data])
+  }, [data, workspace.writable])
   const change = (key, fn) => setData(prev => ({ ...prev, [key]: fn(prev[key]) }))
   const save = (key, item) => change(key, list => upsert(list, item))
   const remove = (key, id) => change(key, list => removeItem(list, id))
@@ -35,9 +42,9 @@ export default function App() {
         <span className="local-pill"><span className="status-dot"/> Local mode</span>
       </header>
       <main className="content">
-        {storageError && <p role="alert" className="notice">Browser storage is unavailable. Changes will only last for this session.</p>}
+        {storageError && <p role="alert" className="notice">Browser storage is unavailable or unreadable. Existing saved data was not overwritten; changes will only last for this session.</p>}
         <div className="page-enter" key={location.pathname}><Routes>
-          <Route path="/" element={<Overview data={data}/>}/>
+          <Route path="/" element={<Overview data={data} playIntro={!introSeen.current} onIntro={() => { introSeen.current = true }}/>}/>
           <Route path="/weather" element={<Weather city={data.city} setCity={setCity}/>}/>
           <Route path="/tasks" element={<Tasks items={data.tasks} save={item => save('tasks', item)} remove={id => remove('tasks', id)}/>}/>
           <Route path="/articles" element={<Articles items={data.articles} save={item => save('articles', item)} remove={id => remove('articles', id)}/>}/>
@@ -51,33 +58,7 @@ export default function App() {
   </div>
 }
 
-function HeroArt() {
-  const art = useRef(null)
-  const tilt = e => {
-    if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - box.left) / box.width - .5
-    const y = (e.clientY - box.top) / box.height - .5
-    art.current?.style.setProperty('--tilt-x', (-y * 9) + 'deg')
-    art.current?.style.setProperty('--tilt-y', (x * 12) + 'deg')
-  }
-  const reset = () => {
-    art.current?.style.setProperty('--tilt-x', '0deg')
-    art.current?.style.setProperty('--tilt-y', '0deg')
-  }
-  return <div className="hero-art" aria-hidden="true" onPointerMove={tilt} onPointerLeave={reset}>
-    <div className="art-scene" ref={art}>
-    <div className="mini-cube cube-one"><i/><i/><i/></div>
-    <div className="mini-cube cube-two"><i/><i/><i/></div>
-    <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-    <div className="art-card art-back"><span/><span/><span/></div>
-    <div className="art-card art-front"><div className="art-dots"><i/><i/><i/></div><div className="art-code">&lt; / &gt;</div><div className="art-line"/><div className="art-line short"/></div>
-    <span className="art-spark">✦</span>
-    </div>
-  </div>
-}
-
-function Overview({ data }) {
+function Overview({ data, playIntro, onIntro }) {
   const stats = taskStats(data.tasks)
   return <>
     <section className="hero">
@@ -85,7 +66,7 @@ function Overview({ data }) {
         <h1>React Frontend Lab<span>.</span></h1>
         <p>One workspace for everyday development. Explore tools, organize work and keep your knowledge in one place.</p>
         <Link to="/tasks" className="hero-btn">Open task board <Icon name="arrow" size={18}/></Link>
-      </div><HeroArt/>
+      </div><LabReveal playIntro={playIntro} onIntro={onIntro}/>
     </section>
     <div className="section-heading"><div><div className="eyebrow">EXPLORE</div><h2>Workspace tools</h2></div><span className="count-badge">{modules.length} tools</span></div>
     <div className="module-grid">

@@ -51,6 +51,35 @@ export function readStore(storage) {
   }
 }
 
+// Never replace an unreadable or newer storage payload with sample data.
+export function loadWorkspace(storage) {
+  try {
+    const raw = storage.getItem('frontend-lab:v1')
+    if (raw === null) return { data: structuredClone(initialData), writable: true }
+    const saved = JSON.parse(raw)
+    const fields = {
+      tasks: ['id', 'title', 'priority'],
+      articles: ['id', 'title', 'category', 'body'],
+      events: ['id', 'title', 'date'],
+      people: ['id', 'name', 'role'],
+    }
+    const allowed = new Set([...Object.keys(fields), 'city'])
+    const valid = saved && typeof saved === 'object' && !Array.isArray(saved)
+      && Object.keys(saved).every(key => allowed.has(key))
+      && Object.entries(fields).every(([key, required]) => !(key in saved) || (
+        Array.isArray(saved[key]) && saved[key].every(item =>
+          item && required.every(field => typeof item[field] === 'string')
+          && (key !== 'tasks' || typeof item.done === 'boolean')
+        )
+      ))
+      && (!('city' in saved) || (saved.city && typeof saved.city.name === 'string'
+        && Number.isFinite(saved.city.latitude) && Number.isFinite(saved.city.longitude)))
+    return { data: valid ? readStore({ getItem: () => raw }) : structuredClone(initialData), writable: Boolean(valid) }
+  } catch {
+    return { data: structuredClone(initialData), writable: false }
+  }
+}
+
 export function formatDate(value) {
   if (!value) return 'No date'
   const date = new Date(value.length === 10 ? value + 'T12:00:00' : value)
