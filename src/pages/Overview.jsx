@@ -5,7 +5,7 @@ import { modules, makeId, formatDate, weatherLabel, taskStats } from '../lib'
 import { PageHeading, Empty, Field, FormDialog, RowActions, AddButton } from '../components/WorkspaceUI'
 import LabReveal from '../LabReveal'
 
-export default function Overview({ data, playIntro, onIntro, onReplay }) {
+export default function Overview({ data }) {
   const stats = taskStats(data.tasks)
   return <>
     <section className="hero">
@@ -14,7 +14,7 @@ export default function Overview({ data, playIntro, onIntro, onReplay }) {
         <p>One workspace for everyday development. Explore tools, organize work and keep your knowledge in one place.</p>
         <div className="hero-actions"><Link to="/tasks" className="hero-btn">Open task board <Icon name="arrow" size={18}/></Link>
         <span className="hero-meta"><span className="status-dot"/> Local SQLite · {modules.length} tools</span></div>
-      </div><LabReveal playIntro={playIntro} onIntro={onIntro} onReplay={onReplay}/>
+      </div><LabReveal/>
     </section>
     <div className="section-heading"><div><div className="eyebrow">EXPLORE</div><h2>Workspace tools</h2></div><span className="count-badge">{modules.length} tools</span></div>
     <div className="module-grid">

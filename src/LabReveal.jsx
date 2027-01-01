@@ -1,5 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
-import { Icon } from './Icons'
+import React, { useId, useRef } from 'react'
 import './reveal.css'
 
 // Original, resolution-independent artwork for the workspace hero.
@@ -50,33 +49,9 @@ function PrismScene({ id }) {
   </svg>
 }
 
-function Cloth({ id, run }) {
-  return <div className="lab-cloth" key={run} aria-hidden="true">
-    <svg viewBox="0 0 440 300" preserveAspectRatio="none" focusable="false">
-      <defs>
-        <linearGradient id={id + '-fabric'} x1="0" x2="1" y1="0" y2=".85">
-          <stop stopColor="#231b59"/><stop offset=".18" stopColor="#6954bf"/><stop offset=".34" stopColor="#a996f4"/>
-          <stop offset=".49" stopColor="#483497"/><stop offset=".68" stopColor="#8a72e4"/><stop offset=".84" stopColor="#392880"/><stop offset="1" stopColor="#211650"/>
-        </linearGradient>
-        <pattern id={id + '-weave'} width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M0 1h5M1 0v5" stroke="#eee5ff" strokeOpacity=".11" strokeWidth=".6"/>
-        </pattern>
-      </defs>
-      <path d="M0 0H440V300H0Z" fill={'url(#' + id + '-fabric)'}/>
-      <g fill="none" strokeLinecap="round">
-        <path d="M34-15C4 55 92 95 42 173S67 254 28 322M116-20C83 59 160 100 109 179s29 104 5 140M216-25c-45 77 29 123-13 204s33 92 8 141M317-20c-37 68 28 114-18 197s33 107 4 144M408-20c-39 72 16 116-18 196s15 103 3 142" stroke="#24155c" strokeOpacity=".33" strokeWidth="18"/>
-        <path d="M48-15C18 55 106 95 56 173S81 254 42 322M130-20C97 59 174 100 123 179s29 104 5 140M230-25c-45 77 29 123-13 204s33 92 8 141M331-20c-37 68 28 114-18 197s33 107 4 144" stroke="#f2eaff" strokeOpacity=".29" strokeWidth="5"/>
-      </g>
-      <path d="M0 0H440V300H0Z" fill={'url(#' + id + '-weave)'}/>
-    </svg>
-  </div>
-}
-
-export default function LabReveal({ playIntro, onIntro, onReplay }) {
+export default function LabReveal() {
   const id = 'prism-' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const stage = useRef(null)
-  const [run, setRun] = useState(() => playIntro ? 1 : 0)
-  useEffect(() => { if (playIntro) onIntro() }, [playIntro, onIntro])
 
   function tilt(event) {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -91,10 +66,7 @@ export default function LabReveal({ playIntro, onIntro, onReplay }) {
   return <div className="lab-reveal">
     <div className="lab-stage" onPointerMove={tilt} onPointerLeave={reset}>
       <div className="lab-stage-art" ref={stage}><PrismScene id={id}/></div>
-      {run > 0 && <Cloth id={id} run={run}/>}
     </div>
-    <button type="button" className="replay-control" onClick={() => { setRun(n => n + 1); onReplay?.() }}>
-      <Icon name="refresh" size={15}/> Replay reveal
-    </button>
+
   </div>
 }
